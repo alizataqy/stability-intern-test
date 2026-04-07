@@ -45,23 +45,27 @@ func GetTask(c *fiber.Ctx) error {
 }
 
 func CreateTask(c *fiber.Ctx) error {
-	var task models.Task
+	var input models.TaskInput
 
-	if err := c.BodyParser(&task); err != nil {
+	if err := c.BodyParser(&input); err != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"status":  "error",
 			"message": "invalid request body",
 		})
 	}
 
-	task.Title = strings.TrimSpace(task.Title)
-	if task.Title == "" {
+	input.Title = strings.TrimSpace(input.Title)
+	if input.Title == "" {
 		return c.Status(400).JSON(fiber.Map{
 			"status":  "error",
 			"message": "title is required",
 		})
 	}
 	
+	task := models.Task{
+		Title: input.Title,
+		Done:  input.Done,
+	}
 
 	createdTask := store.AddTask(task)
 
@@ -81,20 +85,25 @@ func UpdateTask(c *fiber.Ctx) error {
 		})
 	}
 
-	var task models.Task
-	if err := c.BodyParser(&task); err != nil {
+	var input models.TaskInput
+	if err := c.BodyParser(&input); err != nil {
 		return c.Status(400).JSON(fiber.Map{
 			"status":  "error",
 			"message": "invalid request body",
 		})
 	}
 
-	task.Title = strings.TrimSpace(task.Title)
-	if task.Title == "" {
+	input.Title = strings.TrimSpace(input.Title)
+	if input.Title == "" {
 		return c.Status(400).JSON(fiber.Map{
 			"status":  "error",
 			"message": "title is required",
 		})
+	}
+
+	task := models.Task{
+		Title: input.Title,
+		Done:  input.Done,
 	}
 
 	updated := store.UpdateTask(id, task)
